@@ -3,7 +3,7 @@ module Content
     class BaseController < ApplicationController
       include Identity::Authentication
 
-      layout "content/admin"
+      layout "admin"
     end
   end
 end

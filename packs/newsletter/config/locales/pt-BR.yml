@@ -1,0 +1,12 @@
+pt-BR:
+  newsletter:
+    statuses:
+      pending: Pendente
+      confirmed: Confirmado
+      unsubscribed: Saiu
+  activerecord:
+    models:
+      newsletter/subscriber: Inscrito
+    attributes:
+      newsletter/subscriber:
+        email_address: E-mail

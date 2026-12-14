@@ -1,0 +1,8 @@
+<% content_for :title, "Sair da newsletter" %>
+<% content_for :robots, "noindex" %>
+
+<section class="auth">
+  <h1>Sair da newsletter</h1>
+  <p>Deseja parar de receber a newsletter em <strong><%= @subscriber.email_address %></strong>?</p>
+  <%= button_to "Cancelar inscrição", newsletter_unsubscribe_path(params[:token]), class: "button button-danger" %>
+</section>

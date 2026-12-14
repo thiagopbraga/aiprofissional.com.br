@@ -1,0 +1,4 @@
+<% if Analytics.enabled? %>
+  <meta name="posthog-key" content="<%= Analytics.config.project_key %>">
+  <meta name="posthog-host" content="<%= Analytics.config.host %>">
+<% end %>

@@ -11,6 +11,18 @@ packs/
   shared/              Infraestrutura: barramento de eventos e logs por módulo.
   identity/            Login do admin (usuários e sessões).
   content/             Posts, categorias, tags, páginas públicas, RSS, sitemap e admin.
+  search/              Busca full-text (SQLite FTS5) com índice próprio, alimentado por eventos.
+  newsletter/          Inscrição com double opt-in, e-mails via Resend (SMTP) e admin de inscritos.
+  analytics/           PostHog: page views no navegador e eventos de domínio no servidor.
+```
+
+## Dependências entre packs
+
+```
+content    → identity, shared
+search     → content (só Content::Api), shared
+newsletter → identity, shared
+analytics  → shared (só escuta eventos)
 ```
 
 Cada pack segue a convenção do [packs-rails](https://github.com/rubyatscale/packs-rails):
@@ -49,6 +61,13 @@ packs/<nome>/
 | `content.post_published` | `post_id`, `slug` | Um post passou a ser público |
 | `content.post_updated` | `post_id`, `slug` | Um post público mudou |
 | `content.post_removed` | `post_id`, `slug` | Um post foi despublicado ou excluído |
+| `newsletter.subscriber_confirmed` | `subscriber_id` | Alguém confirmou a inscrição |
+| `newsletter.subscriber_unsubscribed` | `subscriber_id` | Alguém saiu da newsletter |
+| `search.performed` | `query`, `results` | Alguém fez uma busca |
+
+Quem escuta:
+- `search` escuta `content.*` e reindexa o post em um job.
+- `analytics` escuta `content.post_published`, `newsletter.*` e `search.performed`, e envia cada um ao PostHog em um job. Se o PostHog cair, só o job falha e é reprocessado.
 
 ```ruby
 Shared::Events.subscribe("content.post_published", subscriber: :search) do |payload|

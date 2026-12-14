@@ -1,0 +1,25 @@
+<% content_for :title, "Admin · Newsletter" %>
+
+<div class="admin-header">
+  <h1>Newsletter</h1>
+  <%= link_to "Exportar confirmados (CSV)", admin_newsletter_subscribers_path(format: :csv), class: "button" %>
+</div>
+
+<p>
+  Confirmados: <strong><%= @counts["confirmed"].to_i %></strong> ·
+  Pendentes: <%= @counts["pending"].to_i %> ·
+  Saíram: <%= @counts["unsubscribed"].to_i %>
+</p>
+
+<table class="admin-table">
+  <thead><tr><th>E-mail</th><th>Status</th><th>Inscrito em</th></tr></thead>
+  <tbody>
+    <% @subscribers.each do |subscriber| %>
+      <tr>
+        <td><%= subscriber.email_address %></td>
+        <td><span class="badge badge-<%= subscriber.status %>"><%= t(subscriber.status, scope: "newsletter.statuses") %></span></td>
+        <td><%= l(subscriber.created_at, format: :short) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

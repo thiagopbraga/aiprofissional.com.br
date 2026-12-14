@@ -1,0 +1,6 @@
+# Analytics: PostHog page views (client) and domain events (server).
+enforce_dependencies: true
+enforce_privacy: true
+dependencies:
+  - "."
+  - packs/shared

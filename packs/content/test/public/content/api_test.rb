@@ -14,4 +14,10 @@ class Content::ApiTest < ActiveSupport::TestCase
     assert_not_nil Content::Api.find_published_post(content_posts(:published).id)
     assert_nil Content::Api.find_published_post(content_posts(:draft).id)
   end
+
+  test "body_text is the Markdown body as plain text" do
+    post = Content::Api.find_published_post(content_posts(:published).id)
+
+    assert_equal "Introdução Texto do post com código.", post.body_text
+  end
 end

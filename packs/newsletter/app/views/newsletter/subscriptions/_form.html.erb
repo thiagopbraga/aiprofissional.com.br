@@ -1,0 +1,11 @@
+<section class="newsletter" aria-labelledby="newsletter-title">
+  <h2 id="newsletter-title">Receba os novos resumos por e-mail</h2>
+  <p>Sem spam. Você pode sair quando quiser.</p>
+  <%= form_with url: newsletter_subscriptions_path, class: "newsletter-form" do |form| %>
+    <%= form.email_field :email_address, required: true, placeholder: "seu@email.com", autocomplete: "email", "aria-label": "E-mail" %>
+    <div class="hp" aria-hidden="true">
+      <%= form.text_field :website, tabindex: -1, autocomplete: "off" %>
+    </div>
+    <%= form.submit "Inscrever", class: "button" %>
+  <% end %>
+</section>

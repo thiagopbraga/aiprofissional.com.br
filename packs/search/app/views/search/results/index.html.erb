@@ -1,0 +1,24 @@
+<% content_for :title, @query.present? ? "Busca: #{@query}" : "Busca" %>
+<% content_for :robots, "noindex,follow" %>
+
+<section class="hero">
+  <h1>Busca</h1>
+  <%= form_with url: search_path, method: :get, class: "search-form", role: "search" do |form| %>
+    <%= form.search_field :q, value: @query, placeholder: "Ex.: agentes, RAG, prompt", "aria-label": "Buscar", autofocus: @query.blank? %>
+    <%= form.submit "Buscar", name: nil, class: "button" %>
+  <% end %>
+</section>
+
+<% if @query.present? %>
+  <% if @results.any? %>
+    <p class="post-meta"><%= pluralize(@results.size, "resultado", plural: "resultados") %> para “<%= @query %>”</p>
+    <% @results.each do |result| %>
+      <article class="post-card">
+        <h2><%= link_to result.title, result.path %></h2>
+        <p class="excerpt"><%= sanitize result.snippet, tags: %w[mark] %></p>
+      </article>
+    <% end %>
+  <% else %>
+    <p class="empty">Nada encontrado para “<%= @query %>”.</p>
+  <% end %>
+<% end %>

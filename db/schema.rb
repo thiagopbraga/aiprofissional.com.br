@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_211000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_213100) do
   create_table "content_categories", force: :cascade do |t|
     t.string "name", null: false
     t.string "slug", null: false
@@ -75,8 +75,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_211000) do
     t.index ["email_address"], name: "index_identity_users_on_email_address", unique: true
   end
 
+  create_table "newsletter_subscribers", force: :cascade do |t|
+    t.string "email_address", null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "confirmed_at"
+    t.datetime "unsubscribed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["email_address"], name: "index_newsletter_subscribers_on_email_address", unique: true
+    t.index ["status"], name: "index_newsletter_subscribers_on_status"
+  end
+
   add_foreign_key "content_posts", "content_categories", column: "category_id"
   add_foreign_key "content_taggings", "content_posts", column: "post_id"
   add_foreign_key "content_taggings", "content_tags", column: "tag_id"
   add_foreign_key "identity_sessions", "identity_users", column: "user_id"
+
+  # Virtual tables defined in this database.
+  # Note that virtual tables may not work with other database engines. Be careful if changing database.
+  create_virtual_table "search_entries", "fts5", ["post_id UNINDEXED", "path UNINDEXED", "published_at UNINDEXED", "title", "excerpt", "body", "tags", "tokenize = 'unicode61 remove_diacritics 2'"]
 end

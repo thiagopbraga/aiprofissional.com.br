@@ -1,0 +1,11 @@
+_fixture:
+  model_class: Newsletter::Subscriber
+
+confirmed:
+  email_address: leitor@example.com
+  status: confirmed
+  confirmed_at: <%= 3.days.ago.to_fs(:db) %>
+
+pending:
+  email_address: pendente@example.com
+  status: pending
