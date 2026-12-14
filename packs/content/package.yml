@@ -1,0 +1,8 @@
+# Content: posts (summaries of articles, courses and books), categories, tags,
+# the public blog pages, RSS/sitemap and the admin area to write posts.
+enforce_dependencies: true
+enforce_privacy: true
+dependencies:
+  - "."
+  - packs/shared
+  - packs/identity

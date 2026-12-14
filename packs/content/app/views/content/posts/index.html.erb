@@ -1,0 +1,11 @@
+<section class="hero">
+  <h1>IA aplicada ao trabalho de engenharia de software</h1>
+  <p><%= ApplicationHelper::SITE_DESCRIPTION %></p>
+</section>
+
+<%= render "content/shared/post_list", posts: @posts %>
+
+<nav class="pagination" aria-label="Paginação">
+  <%= link_to "← Mais recentes", posts_path(page: @page - 1) if @page > 1 %>
+  <%= link_to "Mais antigos →", posts_path(page: @page + 1) if @next_page %>
+</nav>

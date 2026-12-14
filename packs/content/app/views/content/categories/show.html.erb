@@ -1,0 +1,9 @@
+<% content_for :title, @category.name %>
+<% content_for :description, @category.description %>
+
+<section class="hero">
+  <h1><%= @category.name %></h1>
+  <% if @category.description.present? %><p><%= @category.description %></p><% end %>
+</section>
+
+<%= render "content/shared/post_list", posts: @posts %>

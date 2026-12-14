@@ -1,0 +1,5 @@
+<% if posts.any? %>
+  <%= render partial: "content/shared/post_card", collection: posts, as: :post %>
+<% else %>
+  <p class="empty">Nenhum post publicado ainda.</p>
+<% end %>

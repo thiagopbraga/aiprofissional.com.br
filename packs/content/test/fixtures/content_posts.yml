@@ -1,0 +1,26 @@
+_fixture:
+  model_class: Content::Post
+
+published:
+  category: artigos
+  title: Prompt engineering para devs
+  slug: prompt-engineering-para-devs
+  excerpt: Um resumo prático.
+  body: "## Introdução\n\nTexto do post com `código`."
+  status: published
+  published_at: <%= 2.days.ago.to_fs(:db) %>
+
+draft:
+  category: livros
+  title: Rascunho sobre agentes
+  slug: rascunho-sobre-agentes
+  body: Ainda escrevendo.
+  status: draft
+
+scheduled:
+  category: artigos
+  title: Post agendado
+  slug: post-agendado
+  body: Sai amanhã.
+  status: published
+  published_at: <%= 1.day.from_now.to_fs(:db) %>

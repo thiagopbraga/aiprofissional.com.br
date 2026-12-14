@@ -1,0 +1,11 @@
+<article class="post-card">
+  <p class="post-meta">
+    <%= link_to post.category.name, category_path(post.category) %> ·
+    <%= published_date(post) %> ·
+    <%= post.reading_time_minutes %> min de leitura
+  </p>
+  <h2><%= link_to post.title, post_path(post) %></h2>
+  <% if post.excerpt.present? %>
+    <p class="excerpt"><%= post.excerpt %></p>
+  <% end %>
+</article>

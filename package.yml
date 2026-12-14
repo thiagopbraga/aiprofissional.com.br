@@ -1,0 +1,4 @@
+# Root pack: the bootstrap app. It wires packs together (routes, layout,
+# base classes) and holds no business logic.
+enforce_dependencies: true
+enforce_privacy: false

@@ -1,0 +1,25 @@
+pt-BR:
+  activerecord:
+    models:
+      content/post: Post
+      content/category: Categoria
+      content/tag: Tag
+    attributes:
+      content/post:
+        title: Título
+        slug: Slug
+        category: Categoria
+        status: Status
+        published_at: Data de publicação
+        excerpt: Resumo curto
+        body: Conteúdo
+        source_title: Título da fonte
+        source_author: Autor da fonte
+        source_url: URL da fonte
+      content/category:
+        name: Nome
+        slug: Slug
+        description: Descrição
+        position: Ordem
+      content/tag:
+        name: Nome

@@ -1,0 +1,7 @@
+<% content_for :title, "##{@tag.name}" %>
+
+<section class="hero">
+  <h1>#<%= @tag.name %></h1>
+</section>
+
+<%= render "content/shared/post_list", posts: @posts %>
