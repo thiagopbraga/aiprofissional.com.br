@@ -70,3 +70,5 @@ gem "packwerk", "~> 3.4", groups: [ :development, :test ]
 gem "packwerk-extensions", "~> 0.4.0", groups: [ :development, :test ]
 
 gem "rails-i18n", "~> 8.1"
+
+gem "csv", "~> 3.3"

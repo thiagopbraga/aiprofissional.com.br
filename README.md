@@ -5,6 +5,8 @@ Feito em Rails 8 com SQLite, como um monólito modular. Veja [docs/architecture.
 
 ## Desenvolvimento
 
+Ruby 3.4 (versão exata em `.ruby-version`, lida por mise, rbenv e pelo CI).
+
 ```sh
 bin/setup              # instala gems, prepara o banco e roda os seeds
 bin/dev                # http://localhost:3000
