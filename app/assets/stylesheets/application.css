@@ -93,3 +93,18 @@ a:hover { color: var(--accent-hover); }
 .admin-table th, .admin-table td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
 .badge { font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
 .badge-published { color: #1a7f37; border-color: #1a7f37; }
+
+/* Search */
+.search-form { display: flex; gap: 8px; margin-top: 16px; }
+.search-form input[type="search"] { flex: 1; font: inherit; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; }
+mark { background: #fff3b0; padding: 0 2px; border-radius: 2px; }
+
+/* Newsletter */
+.newsletter { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 24px; color: var(--text); }
+.newsletter h2 { font-size: 1.1rem; margin: 0 0 4px; }
+.newsletter p { margin: 0 0 12px; color: var(--muted); }
+.newsletter-form { display: flex; flex-wrap: wrap; gap: 8px; }
+.newsletter-form input[type="email"] { flex: 1; min-width: 220px; font: inherit; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; }
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.badge-confirmed { color: #1a7f37; border-color: #1a7f37; }
+.badge-unsubscribed { color: var(--muted); }

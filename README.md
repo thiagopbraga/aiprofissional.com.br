@@ -5,6 +5,8 @@ Feito em Rails 8 com SQLite, como um monólito modular. Veja [docs/architecture.
 
 ## Desenvolvimento
 
+Ruby 3.4 (versão exata em `.ruby-version`, lida por mise, rbenv e pelo CI).
+
 ```sh
 bin/setup              # instala gems, prepara o banco e roda os seeds
 bin/dev                # http://localhost:3000
@@ -17,6 +19,18 @@ Para criar o admin em produção:
 ```sh
 bin/rails identity:admin EMAIL=voce@exemplo.com PASSWORD=...
 ```
+
+## Configuração de produção
+
+| Variável / credential | Para quê |
+|---|---|
+| `RESEND_API_KEY` ou `resend.api_key` | Envio de e-mails (SMTP do Resend) |
+| `MAIL_FROM` | Remetente. O domínio precisa estar verificado no Resend. Padrão: `newsletter@aiprofissional.com.br` |
+| `POSTHOG_PROJECT_KEY` ou `posthog.project_key` | Ativa o analytics. Sem ele, nada é rastreado |
+| `POSTHOG_HOST` | Padrão `https://us.i.posthog.com`. Use `https://eu.i.posthog.com` se o projeto for na UE |
+| `APP_HOST` | Host dos links nos e-mails. Padrão: `aiprofissional.com.br` |
+
+Para reconstruir o índice de busca: `bin/rails search:reindex`.
 
 ## Checagens
 

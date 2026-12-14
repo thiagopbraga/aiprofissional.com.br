@@ -107,6 +107,7 @@ GEM
     connection_pool (3.0.3)
     constant_resolver (0.3.0)
     crass (1.0.9)
+    csv (3.3.7)
     date (3.7.0)
     debug (1.11.2)
       irb (~> 1.10)
@@ -428,6 +429,7 @@ DEPENDENCIES
   brakeman
   bundler-audit
   capybara
+  csv (~> 3.3)
   debug
   image_processing (~> 2.3)
   importmap-rails
@@ -485,6 +487,7 @@ CHECKSUMS
   connection_pool (3.0.3) sha256=e0f8ee3ee0039396753e06e8a2dde0ef028e40f7df29e97f57da7577c489cb5e
   constant_resolver (0.3.0) sha256=b94886294298fb8d5db3715bac65e65493fae7b12b8a6f867cbf898944e64e83
   crass (1.0.9) sha256=5d39d4246b0b2d42abf3af08dde783c0d1015d3e7dbec0e764bbf0c61baa215c
+  csv (3.3.7) sha256=15a3f16f6628da8664d455eb634e7f22031bcf53044923caf56975109e71b9f8
   date (3.7.0) sha256=8676f1f164308c4c8f93d7123559f3b7ac05663e91d19787b1b511d7fa78cbd0
   debug (1.11.2) sha256=8f124b8f1811a1f02b28087fea6febd663176311ff378e148fbdffbcf001b894
   dotenv (3.2.0) sha256=e375b83121ea7ca4ce20f214740076129ab8514cd81378161f11c03853fe619d

@@ -1,0 +1,8 @@
+# Search: full-text search over published posts (SQLite FTS5).
+# Keeps its own index, fed by content events; reads posts only via Content::Api.
+enforce_dependencies: true
+enforce_privacy: true
+dependencies:
+  - "."
+  - packs/shared
+  - packs/content

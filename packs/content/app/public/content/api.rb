@@ -2,7 +2,8 @@ module Content
   # The only entry point other packs may use to read content.
   # Returns immutable value objects, never ActiveRecord models.
   module Api
-    PostSummary = Data.define(:id, :title, :slug, :excerpt, :body, :published_at, :category_name, :tag_names, :path)
+    # body is Markdown; body_text is the same content as plain text (for search, e-mail previews...).
+    PostSummary = Data.define(:id, :title, :slug, :excerpt, :body, :body_text, :published_at, :category_name, :tag_names, :path)
 
     class << self
       def published_posts(limit: nil)
@@ -18,6 +19,11 @@ module Content
       end
 
       private
+        def plain_text(markdown)
+          html = MarkdownRenderer.render(markdown)
+          Rails::HTML5::FullSanitizer.new.sanitize(html).squish
+        end
+
         def summarize(post)
           PostSummary.new(
             id: post.id,
@@ -25,6 +31,7 @@ module Content
             slug: post.slug,
             excerpt: post.excerpt,
             body: post.body,
+            body_text: plain_text(post.body),
             published_at: post.published_at,
             category_name: post.category.name,
             tag_names: post.tags.map(&:name),

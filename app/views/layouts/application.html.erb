@@ -20,6 +20,7 @@
     <%= auto_discovery_link_tag :rss, feed_url, title: ApplicationHelper::SITE_NAME %>
 
     <%= yield :head %>
+    <%= render "analytics/tracking" unless content_for?(:admin) %>
 
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -38,6 +39,7 @@
           <%= link_to "Cursos", category_path("cursos") %>
           <%= link_to "Livros", category_path("livros") %>
           <%= link_to "Sobre", about_path %>
+          <%= link_to "Busca", search_path %>
           <%= link_to "RSS", feed_path %>
         </nav>
       </div>
@@ -54,6 +56,7 @@
 
     <footer class="site-footer">
       <div class="container">
+        <%= render "newsletter/subscriptions/form" unless content_for?(:admin) %>
         <p><%= ApplicationHelper::SITE_DESCRIPTION %></p>
         <p>&copy; <%= Date.current.year %> <%= ApplicationHelper::SITE_NAME %></p>
       </div>

@@ -1,0 +1,7 @@
+# Newsletter: e-mail subscriptions with double opt-in.
+enforce_dependencies: true
+enforce_privacy: true
+dependencies:
+  - "."
+  - packs/shared
+  - packs/identity
