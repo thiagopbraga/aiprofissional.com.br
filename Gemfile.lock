@@ -429,7 +429,7 @@ DEPENDENCIES
   bundler-audit
   capybara
   debug
-  image_processing (>= 2.0.3)
+  image_processing (~> 2.3)
   importmap-rails
   kamal
   packs-rails (~> 0.1.1)
