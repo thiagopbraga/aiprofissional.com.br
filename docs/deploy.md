@@ -17,7 +17,9 @@ No painel onde o domínio está registrado, crie:
 | A | `@` | `189.24.32.66` |
 | A | `www` | `189.24.32.66` |
 
-Confira com `dig +short aiprofissional.com.br`. O HTTPS só é emitido depois que o DNS apontar para a VPS.
+Apague qualquer outro registro `A`, `AAAA` ou de estacionamento (por exemplo, a página padrão da Hostinger) para `@` e `www`. Se sobrar um `AAAA`, o Let's Encrypt pode validar por IPv6, cair em outro servidor e o `kamal setup` falha ao emitir o certificado.
+
+Confira com `dig +short A aiprofissional.com.br` (deve mostrar só `189.24.32.66`) e `dig +short AAAA aiprofissional.com.br` (deve vir vazio). O HTTPS só é emitido depois que o DNS apontar para a VPS.
 
 ### 2. Firewall da VPS
 No painel da Hostinger (VPS → Firewall), deixe abertas só as portas **22, 80 e 443**.
@@ -52,8 +54,9 @@ No Resend (Domains → Add domain), adicione `aiprofissional.com.br` e crie no D
 ### 7. Subir
 ```sh
 bin/kamal setup          # instala o Docker na VPS, sobe o proxy e faz o primeiro deploy
-bin/kamal app exec "bin/rails identity:admin EMAIL=voce@exemplo.com PASSWORD='uma-senha-forte'"
+bin/kamal app exec --interactive --reuse "bin/rails identity:admin EMAIL=voce@exemplo.com"
 ```
+O comando pede a senha sem mostrá-la, e assim ela não fica no histórico do shell nem na saída do Kamal.
 Depois abra `https://aiprofissional.com.br` e entre em `/admin`.
 
 ## Deploys seguintes
@@ -79,7 +82,17 @@ bin/kamal app exec "bin/rails search:reindex"
   ssh root@189.24.32.66 'docker run --rm -v aiprofissional_storage:/s alpine sh -c "ls -t /s/backups | head -1"'
   scp root@189.24.32.66:/var/lib/docker/volumes/aiprofissional_storage/_data/backups/<arquivo> .
   ```
-- **Para restaurar:** pare o app (`bin/kamal app stop`), copie o backup por cima de `storage/production.sqlite3` no volume e suba de novo (`bin/kamal app boot`).
+- **Para restaurar:** o Rails abre o SQLite em modo WAL, então o volume também guarda `production.sqlite3-wal` e `production.sqlite3-shm`. Eles precisam sair junto, senão o SQLite reaplica o WAL antigo sobre o backup:
+  ```sh
+  bin/kamal app stop
+  ssh root@189.24.32.66
+  cd /var/lib/docker/volumes/aiprofissional_storage/_data
+  mkdir -p restore-old && mv production.sqlite3 production.sqlite3-wal production.sqlite3-shm restore-old/ 2>/dev/null
+  cp backups/<arquivo> production.sqlite3
+  exit
+  bin/kamal app boot
+  ```
+  O banco que estava em uso fica em `restore-old/`. Se der algo errado, é só voltar com ele.
 
 ## Próximos passos de segurança (opcional)
 - Criar um usuário `deploy` com acesso ao Docker e desativar o login SSH como root. Depois, defina `ssh: user: deploy` em `config/deploy.yml`.
