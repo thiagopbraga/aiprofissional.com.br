@@ -1,0 +1,65 @@
+<%= form_with model: [ :admin, post ], class: "form" do |form| %>
+  <%= render "content/admin/shared/errors", record: post %>
+
+  <div class="field">
+    <%= form.label :title, "Título" %>
+    <%= form.text_field :title, required: true %>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <%= form.label :category_id, "Categoria" %>
+      <%= form.collection_select :category_id, Content::Category.ordered, :id, :name, prompt: "Escolha" %>
+    </div>
+    <div class="field">
+      <%= form.label :status, "Status" %>
+      <%= form.select :status, [ [ "Rascunho", "draft" ], [ "Publicado", "published" ] ] %>
+    </div>
+    <div class="field">
+      <%= form.label :published_at, "Data de publicação" %>
+      <%= form.datetime_field :published_at %>
+      <small>Vazio = agora, ao publicar.</small>
+    </div>
+  </div>
+
+  <div class="field">
+    <%= form.label :excerpt, "Resumo curto (aparece na listagem e no SEO)" %>
+    <%= form.text_area :excerpt, rows: 2, maxlength: 300 %>
+  </div>
+
+  <div class="field">
+    <%= form.label :body, "Conteúdo (Markdown)" %>
+    <%= form.text_area :body, rows: 24, class: "monospace", required: true %>
+  </div>
+
+  <fieldset>
+    <legend>Fonte resumida (opcional)</legend>
+    <div class="field-row">
+      <div class="field">
+        <%= form.label :source_title, "Título" %>
+        <%= form.text_field :source_title %>
+      </div>
+      <div class="field">
+        <%= form.label :source_author, "Autor" %>
+        <%= form.text_field :source_author %>
+      </div>
+      <div class="field">
+        <%= form.label :source_url, "URL" %>
+        <%= form.url_field :source_url %>
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="field-row">
+    <div class="field">
+      <%= form.label :tag_list, "Tags (separadas por vírgula)" %>
+      <%= form.text_field :tag_list %>
+    </div>
+    <div class="field">
+      <%= form.label :slug, "Slug (gerado pelo título se vazio)" %>
+      <%= form.text_field :slug %>
+    </div>
+  </div>
+
+  <%= form.submit "Salvar", class: "button" %>
+<% end %>

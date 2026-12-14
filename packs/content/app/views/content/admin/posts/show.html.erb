@@ -1,0 +1,15 @@
+<% content_for :title, "Admin · #{@post.title}" %>
+
+<div class="admin-header">
+  <p>
+    <span class="badge badge-<%= @post.status %>"><%= @post.published? ? "Publicado" : "Rascunho" %></span>
+    <%= link_to "Ver no blog", post_path(@post) if @post.published? %>
+  </p>
+  <div class="actions">
+    <%= link_to "Editar", edit_admin_post_path(@post), class: "button" %>
+    <%= button_to "Excluir", admin_post_path(@post), method: :delete, class: "button button-danger",
+          form: { data: { turbo_confirm: "Excluir este post?" } } %>
+  </div>
+</div>
+
+<%= render "content/shared/post_body", post: @post %>

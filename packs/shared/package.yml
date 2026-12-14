@@ -1,0 +1,5 @@
+# Infrastructure capabilities used by every pack. No business rules here.
+enforce_dependencies: true
+enforce_privacy: true
+metadata:
+  kind: infrastructure

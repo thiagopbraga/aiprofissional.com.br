@@ -1,0 +1,24 @@
+<% content_for :title, "Admin · Categorias" %>
+
+<div class="admin-header">
+  <h1>Categorias</h1>
+  <%= link_to "Nova categoria", new_admin_category_path, class: "button" %>
+</div>
+
+<table class="admin-table">
+  <thead><tr><th>Nome</th><th>Slug</th><th>Ordem</th><th></th></tr></thead>
+  <tbody>
+    <% @categories.each do |category| %>
+      <tr>
+        <td><%= category.name %></td>
+        <td><%= category.slug %></td>
+        <td><%= category.position %></td>
+        <td class="actions">
+          <%= link_to "Editar", edit_admin_category_path(category) %>
+          <%= button_to "Excluir", admin_category_path(category), method: :delete, class: "link-button",
+                form: { data: { turbo_confirm: "Excluir esta categoria?" } } %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

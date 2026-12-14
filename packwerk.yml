@@ -1,0 +1,13 @@
+# Packwerk checks the boundaries between packs (see docs/architecture.md).
+include:
+  - "**/*.{rb,rake,erb}"
+exclude:
+  - "{bin,node_modules,script,tmp,vendor,log,storage}/**/*"
+  - "db/*schema.rb"
+package_paths:
+  - "."
+  - "packs/*"
+require:
+  - packwerk/privacy/checker
+cache: true
+cache_directory: tmp/cache/packwerk

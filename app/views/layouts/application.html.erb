@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <title><%= page_title %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="<%= page_description %>">
+    <meta name="robots" content="<%= content_for(:robots).presence || "index,follow" %>">
+    <link rel="canonical" href="<%= canonical_url %>">
+
+    <meta property="og:site_name" content="<%= ApplicationHelper::SITE_NAME %>">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:type" content="<%= content_for(:og_type).presence || "website" %>">
+    <meta property="og:title" content="<%= content_for(:title).presence || ApplicationHelper::SITE_NAME %>">
+    <meta property="og:description" content="<%= page_description %>">
+    <meta property="og:url" content="<%= canonical_url %>">
+    <meta name="twitter:card" content="summary">
+
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= auto_discovery_link_tag :rss, feed_url, title: ApplicationHelper::SITE_NAME %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <%= link_to ApplicationHelper::SITE_NAME, root_path, class: "brand" %>
+        <nav class="site-nav" aria-label="Principal">
+          <%= link_to "Artigos", category_path("artigos") %>
+          <%= link_to "Cursos", category_path("cursos") %>
+          <%= link_to "Livros", category_path("livros") %>
+          <%= link_to "Sobre", about_path %>
+          <%= link_to "RSS", feed_path %>
+        </nav>
+      </div>
+    </header>
+
+    <%= yield :admin %>
+
+    <main class="container">
+      <% flash.each do |type, message| %>
+        <p class="flash flash-<%= type %>" role="status"><%= message %></p>
+      <% end %>
+      <%= yield %>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p><%= ApplicationHelper::SITE_DESCRIPTION %></p>
+        <p>&copy; <%= Date.current.year %> <%= ApplicationHelper::SITE_NAME %></p>
+      </div>
+    </footer>
+  </body>
+</html>

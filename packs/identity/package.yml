@@ -1,0 +1,6 @@
+# Identity: who can access the admin area (login, sessions).
+enforce_dependencies: true
+enforce_privacy: true
+dependencies:
+  - "."
+  - packs/shared

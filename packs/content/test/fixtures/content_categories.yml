@@ -1,0 +1,12 @@
+_fixture:
+  model_class: Content::Category
+
+artigos:
+  name: Artigos
+  slug: artigos
+  position: 1
+
+livros:
+  name: Livros
+  slug: livros
+  position: 3

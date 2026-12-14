@@ -1,0 +1,36 @@
+<article class="post">
+  <header>
+    <p class="post-meta">
+      <%= link_to post.category.name, category_path(post.category) %> ·
+      <%= published_date(post) || "Rascunho" %> ·
+      <%= post.reading_time_minutes %> min de leitura
+    </p>
+    <h1><%= post.title %></h1>
+    <% if post.excerpt.present? %>
+      <p class="lead"><%= post.excerpt %></p>
+    <% end %>
+    <% if post.source_title.present? %>
+      <p class="source">
+        Resumo de:
+        <% if post.source_url.present? %>
+          <%= link_to post.source_title, post.source_url, rel: "noopener", target: "_blank" %>
+        <% else %>
+          <cite><%= post.source_title %></cite>
+        <% end %>
+        <% if post.source_author.present? %>, de <%= post.source_author %><% end %>
+      </p>
+    <% end %>
+  </header>
+
+  <div class="prose">
+    <%= render_markdown(post.body) %>
+  </div>
+
+  <% if post.tags.any? %>
+    <footer class="tags">
+      <% post.tags.each do |tag| %>
+        <%= link_to "##{tag.name}", tag_path(tag), class: "tag" %>
+      <% end %>
+    </footer>
+  <% end %>
+</article>
