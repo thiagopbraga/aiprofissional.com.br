@@ -32,6 +32,10 @@ bin/rails identity:admin EMAIL=voce@exemplo.com PASSWORD=...
 
 Para reconstruir o índice de busca: `bin/rails search:reindex`.
 
+## Deploy
+
+Veja [docs/deploy.md](docs/deploy.md). Resumo: `bin/kamal setup` na primeira vez e `bin/kamal deploy` nas seguintes.
+
 ## Checagens
 
 ```sh
