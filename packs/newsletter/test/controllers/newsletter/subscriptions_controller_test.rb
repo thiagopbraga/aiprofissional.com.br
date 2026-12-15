@@ -38,18 +38,45 @@ class Newsletter::SubscriptionsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a second request within the resend interval sends no e-mail" do
+    assert_enqueued_emails 1 do
+      2.times { post newsletter_subscriptions_path, params: { email_address: "repetido@example.com" } }
+    end
+    assert_equal Newsletter::SubscriptionsController::GENERIC_NOTICE, flash[:notice]
+
+    travel Newsletter::Subscriber::CONFIRMATION_RESEND_INTERVAL + 1.minute do
+      assert_enqueued_emails 1 do
+        post newsletter_subscriptions_path, params: { email_address: "repetido@example.com" }
+      end
+    end
+  end
+
+  test "opening the confirmation link only shows a button" do
+    subscriber = newsletter_subscribers(:pending)
+    token = subscriber.generate_token_for(:confirmation)
+
+    get newsletter_confirmation_path(token)
+
+    assert_response :success
+    assert_select "form[action=?][method=post]", newsletter_confirmation_path(token)
+    assert subscriber.reload.pending?
+  end
+
   test "confirming with a valid token" do
     subscriber = newsletter_subscribers(:pending)
 
-    get confirm_newsletter_subscription_path(subscriber.generate_token_for(:confirmation))
+    post newsletter_confirmation_path(subscriber.generate_token_for(:confirmation))
 
     assert_redirected_to root_path
     assert subscriber.reload.confirmed?
   end
 
   test "confirming with an invalid token" do
-    get confirm_newsletter_subscription_path("invalid")
+    post newsletter_confirmation_path("invalid")
     assert_equal "Link de confirmação inválido ou expirado. Inscreva-se de novo.", flash[:alert]
+
+    get newsletter_confirmation_path("invalid")
+    assert_redirected_to root_path
   end
 
   test "unsubscribing" do

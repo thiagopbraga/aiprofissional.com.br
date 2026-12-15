@@ -1,6 +1,9 @@
 module Newsletter
   class Subscriber < ApplicationRecord
     CONFIRMATION_EXPIRES_IN = 3.days
+    # At most one confirmation e-mail per address in this window, so the form
+    # can't be used to flood someone's inbox.
+    CONFIRMATION_RESEND_INTERVAL = 1.hour
 
     enum :status, { pending: "pending", confirmed: "confirmed", unsubscribed: "unsubscribed" }, default: "pending"
 
@@ -16,9 +19,9 @@ module Newsletter
 
     # Returns true when a confirmation e-mail should be sent.
     def request_subscription
-      return false if confirmed?
+      return false if confirmed? || confirmation_recently_sent?
 
-      update!(status: "pending", unsubscribed_at: nil)
+      update!(status: "pending", unsubscribed_at: nil, confirmation_sent_at: Time.current)
       true
     end
 
@@ -35,5 +38,10 @@ module Newsletter
       update!(status: "unsubscribed", unsubscribed_at: Time.current)
       Shared::Events.publish("newsletter.subscriber_unsubscribed", subscriber_id: id)
     end
+
+    private
+      def confirmation_recently_sent?
+        confirmation_sent_at.present? && confirmation_sent_at > CONFIRMATION_RESEND_INTERVAL.ago
+      end
   end
 end

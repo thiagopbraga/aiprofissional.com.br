@@ -18,14 +18,5 @@ module Newsletter
         redirect_back_or_to root_path, alert: "Informe um e-mail válido."
       end
     end
-
-    def confirm
-      if (subscriber = Subscriber.find_by_token_for(:confirmation, params[:token]))
-        subscriber.confirm!
-        redirect_to root_path, notice: "Inscrição confirmada. Obrigado!"
-      else
-        redirect_to root_path, alert: "Link de confirmação inválido ou expirado. Inscreva-se de novo."
-      end
-    end
   end
 end

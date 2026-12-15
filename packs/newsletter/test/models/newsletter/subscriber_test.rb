@@ -48,4 +48,15 @@ class Newsletter::SubscriberTest < ActiveSupport::TestCase
     assert subscriber.request_subscription
     assert subscriber.pending?
   end
+
+  test "request_subscription allows one confirmation e-mail per interval" do
+    subscriber = Newsletter::Subscriber.create!(email_address: "intervalo@example.com")
+
+    assert subscriber.request_subscription
+    assert_not subscriber.request_subscription
+
+    travel Newsletter::Subscriber::CONFIRMATION_RESEND_INTERVAL + 1.second do
+      assert subscriber.request_subscription
+    end
+  end
 end

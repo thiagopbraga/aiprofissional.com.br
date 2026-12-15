@@ -1,6 +1,10 @@
 require "test_helper"
 
 class Content::PostTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
+
+  POST_EVENTS = %w[content.post_published content.post_updated content.post_removed].freeze
+
   def build_post(**attributes)
     Content::Post.new({ title: "Resumo de Clean Code", body: "Texto", category: content_categories(:livros) }.merge(attributes))
   end
@@ -55,6 +59,80 @@ class Content::PostTest < ActiveSupport::TestCase
     end
 
     assert_equal %w[content.post_published content.post_updated content.post_removed content.post_published content.post_removed], events
+  end
+
+  test "a failed update does not touch the tags" do
+    post = content_posts(:published)
+    post.update!(tag_list: "original")
+
+    assert_no_difference -> { Content::Tag.count } do
+      assert_not post.update(title: "", tag_list: "nova, outra")
+    end
+
+    assert_equal "nova, outra", post.tag_list
+    assert_equal "original", post.reload.tag_list
+  end
+
+  test "a scheduled post is announced when its date arrives" do
+    post = build_post(status: "published", published_at: 2.hours.from_now)
+
+    assert_empty capture_events(*POST_EVENTS) { post.save! }
+    assert_enqueued_with(job: Content::GoLiveJob, args: [ post.id, post.published_at ], at: post.published_at)
+
+    events = capture_events(*POST_EVENTS) do
+      travel 3.hours do
+        perform_enqueued_jobs
+      end
+    end
+
+    assert_equal %w[content.post_published], events
+  end
+
+  test "a job left by a rescheduled post does nothing" do
+    post = build_post(status: "published", published_at: 2.hours.from_now)
+    post.save!
+    first_date = post.published_at
+    post.update!(published_at: 5.hours.from_now)
+
+    events = capture_events(*POST_EVENTS) do
+      travel 3.hours do
+        Content::GoLiveJob.perform_now(post.id, first_date)
+      end
+    end
+
+    assert_empty events
+  end
+
+  test "moving a live post to the future removes it until the new date" do
+    post = content_posts(:published)
+
+    events = capture_events(*POST_EVENTS) { post.update!(published_at: 1.day.from_now) }
+
+    assert_equal %w[content.post_removed], events
+  end
+
+  test "editing a scheduled post does not announce it twice" do
+    post = build_post(status: "published", published_at: 2.hours.from_now)
+    post.save!
+    post.update!(title: "Resumo revisado")
+    post.update!(excerpt: "Agora com resumo")
+
+    events = capture_events(*POST_EVENTS) do
+      travel 3.hours do
+        perform_enqueued_jobs
+      end
+    end
+
+    assert_equal %w[content.post_published], events
+  end
+
+  test "changing only the tags of a live post announces an update" do
+    post = content_posts(:published)
+
+    events = capture_events(*POST_EVENTS) { post.update!(tag_list: "nova") }
+
+    assert_equal %w[content.post_updated], events
+    assert_equal "nova", post.reload.tag_list
   end
 
   private

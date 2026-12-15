@@ -1,7 +1,7 @@
 # Content module. Public API: Content::Api. Events published:
-#   content.post_published  { post_id:, slug: }  a post became public
+#   content.post_published  { post_id:, slug: }  a post became public (scheduled posts: when their date arrives)
 #   content.post_updated    { post_id:, slug: }  a public post changed
-#   content.post_removed    { post_id:, slug: }  a post was unpublished or deleted
+#   content.post_removed    { post_id:, slug: }  a post was unpublished, moved to a future date or deleted
 module Content
   def self.table_name_prefix = "content_"
 
