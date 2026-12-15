@@ -110,3 +110,24 @@ jobs:
           # REDIS_URL: redis://localhost:6379/0
         run: bin/rails db:test:prepare && bin/rails test test packs
 
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Build the production image (same Dockerfile Kamal uses)
+        run: docker build --tag aiprofissional:ci .
+
+      - name: Boot the image and check /up
+        run: |
+          docker run -d --name app -p 3000:80 \
+            -e SECRET_KEY_BASE=$(openssl rand -hex 64) -e APP_HOST=localhost \
+            aiprofissional:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3000/up; then exit 0; fi
+            sleep 2
+          done
+          docker logs app
+          exit 1
