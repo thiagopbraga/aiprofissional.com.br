@@ -7,10 +7,13 @@
   Slugs que já existem são pulados, a menos que você marque "Atualizar".
 </p>
 
-<%= form_with url: admin_imports_path, multipart: true, class: "form" do |form| %>
+<%= form_with model: @import, url: admin_imports_path, multipart: true, class: "form" do |form| %>
+  <%= render "content/admin/shared/errors", record: @import %>
+
   <div class="field">
     <%= form.label :files, "Arquivos (.md)" %>
     <%= form.file_field :files, multiple: true, accept: ".md,.markdown,text/markdown", required: true %>
+    <small>Até <%= Content::Import::MAX_FILES %> arquivos de até 1 MB.</small>
   </div>
 
   <div class="field-row">
@@ -22,28 +25,29 @@
     <div class="field">
       <%= form.label :status, "Importar como" %>
       <%= form.select :status, [ [ "Rascunho (recomendado)", "draft" ], [ "Publicado", "published" ] ] %>
+      <small>Rascunho vale para todos. Publicado respeita arquivos marcados como rascunho.</small>
     </div>
   </div>
 
   <div class="field-row">
     <label><%= form.check_box :update %> Atualizar posts que já existem</label>
-    <label><%= form.check_box :dry_run, checked: true %> Só simular</label>
+    <label><%= form.check_box :dry_run, checked: @import.results.nil? || @import.dry_run %> Só simular</label>
   </div>
 
   <%= form.submit "Importar", class: "button" %>
 <% end %>
 
-<% if @results %>
-  <h2><%= @dry_run ? "Simulação" : "Resultado" %></h2>
+<% if @import.results %>
+  <h2><%= @import.dry_run ? "Simulação" : "Resultado" %></h2>
   <table class="admin-table">
     <thead><tr><th>Arquivo</th><th>Resultado</th><th>Post</th><th>Observações</th></tr></thead>
     <tbody>
-      <% @results.each do |result| %>
+      <% @import.results.each do |result| %>
         <tr>
           <td><%= result.file %></td>
           <td><span class="badge badge-<%= result.action %>"><%= t(result.action, scope: "content.import.actions") %></span></td>
           <td>
-            <% if result.slug && !@dry_run && %i[created updated skipped].include?(result.action) %>
+            <% if result.slug && !@import.dry_run && %i[created updated skipped].include?(result.action) %>
               <%= link_to result.title, admin_post_path(result.slug) %>
             <% else %>
               <%= result.title %>

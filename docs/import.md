@@ -23,6 +23,8 @@ O importador transforma arquivos Markdown em posts. Por padrão, eles entram com
   - `draft` ou `status`
   - `source_title`, `source_author` e `source_url` (a fonte resumida)
 - **Propriedades do Notion:** as linhas `Tags:`, `Category:`, `Created:` e `Source:` logo abaixo do título são lidas e removidas do texto. Datas em português ("12 de março de 2025") também são entendidas.
+- **Status:** se você escolher "Rascunho", tudo entra como rascunho, mesmo arquivos com `status: published`. Se escolher "Publicado", os arquivos com `draft: true` ou `status: draft` continuam como rascunho.
+- **Data:** a data original do arquivo é mantida, também quando você publica o rascunho depois. Assim os posts migrados ficam na ordem cronológica real, em vez de aparecerem todos como novos no topo. Para que um post apareça como novo, apague a data de publicação no admin antes de publicar.
 - **Imagens locais**, como `![](imagem.png)`, **não** são importadas. O resultado avisa quais são, para você subir em outro lugar e trocar o link.
 
 ## Pelo admin (produção)

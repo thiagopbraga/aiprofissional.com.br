@@ -18,13 +18,13 @@ class Content::Admin::ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
 
     assert_no_difference -> { Content::Post.count } do
-      post admin_imports_path, params: { files: files, category: "artigos", status: "draft", dry_run: "1" }
+      post admin_imports_path, params: { import: { files: files, category: "artigos", status: "draft", dry_run: "1" } }
     end
     assert_select "h2", "Simulação"
 
     files = [ upload("gdocs.md"), upload("site.md") ]
     assert_difference -> { Content::Post.count }, 2 do
-      post admin_imports_path, params: { files: files, category: "artigos", status: "draft", dry_run: "0" }
+      post admin_imports_path, params: { import: { files: files, category: "artigos", status: "draft", dry_run: "0" } }
     end
     assert_select "td", text: /img\/diag.png/
     assert_select "a[href=?]", admin_post_path("agentes-com-llm")
@@ -32,7 +32,8 @@ class Content::Admin::ImportsControllerTest < ActionDispatch::IntegrationTest
 
   test "asks for files" do
     sign_in_as identity_users(:admin)
-    post admin_imports_path, params: { files: [ "" ] }
-    assert_redirected_to new_admin_import_path
+    post admin_imports_path, params: { import: { files: [ "" ] } }
+    assert_response :unprocessable_entity
+    assert_select ".form-errors"
   end
 end
