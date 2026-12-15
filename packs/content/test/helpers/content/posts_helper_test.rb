@@ -11,6 +11,8 @@ class Content::PostsHelperTest < ActionView::TestCase
 
       <script>alert("oi")</script>
 
+      <textarea>campo solto</textarea>
+
       Depois
     MARKDOWN
 
@@ -18,6 +20,7 @@ class Content::PostsHelperTest < ActionView::TestCase
     assert_includes html, "<p>Depois</p>"
     assert_not_includes html, "display: none"
     assert_not_includes html, "alert"
+    assert_not_includes html, "campo solto"
     assert_not_includes html, "<style"
     assert_not_includes html, "<script"
   end

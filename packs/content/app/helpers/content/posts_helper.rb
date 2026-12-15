@@ -8,7 +8,7 @@ module Content
     # Removed together with what is inside them. The sanitizer alone drops
     # the tags but keeps their content, so CSS or JavaScript would show up
     # as text in the post.
-    REMOVED_WITH_CONTENT = %w[script style iframe noscript template].freeze
+    REMOVED_WITH_CONTENT = %w[script style iframe noscript template textarea title noembed object].freeze
 
     # Markdown -> HTML, keeping headings with ids, tables, footnotes and
     # highlighted code while stripping scripts and event handlers.
@@ -22,12 +22,16 @@ module Content
     # "Agendado" while a published post waits for its date, so the admin
     # can tell it apart from a post that is already on the blog.
     def post_status_badge(post)
-      state, label = if post.scheduled? then [ "scheduled", "Agendado" ]
-      elsif post.published? then [ "published", "Publicado" ]
-      else [ "draft", "Rascunho" ]
-      end
+      state =
+        if post.scheduled?
+          "scheduled"
+        elsif post.published?
+          "published"
+        else
+          "draft"
+        end
 
-      tag.span label, class: "badge badge-#{state}"
+      tag.span t(state, scope: "content.post.states"), class: "badge badge-#{state}"
     end
 
     def published_date(post)
