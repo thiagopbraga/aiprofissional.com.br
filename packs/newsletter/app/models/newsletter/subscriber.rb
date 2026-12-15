@@ -25,10 +25,6 @@ module Newsletter
       true
     end
 
-    def confirmation_recently_sent?
-      confirmation_sent_at.present? && confirmation_sent_at > CONFIRMATION_RESEND_INTERVAL.ago
-    end
-
     def confirm!
       return if confirmed?
 
@@ -42,5 +38,10 @@ module Newsletter
       update!(status: "unsubscribed", unsubscribed_at: Time.current)
       Shared::Events.publish("newsletter.subscriber_unsubscribed", subscriber_id: id)
     end
+
+    private
+      def confirmation_recently_sent?
+        confirmation_sent_at.present? && confirmation_sent_at > CONFIRMATION_RESEND_INTERVAL.ago
+      end
   end
 end

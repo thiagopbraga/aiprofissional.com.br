@@ -4,5 +4,5 @@
 <section class="auth">
   <h1>Confirmar inscrição</h1>
   <p>Falta só um clique para receber a newsletter do AI Profissional em <strong><%= @subscriber.email_address %></strong>.</p>
-  <%= button_to "Confirmar inscrição", confirm_newsletter_subscription_path(params[:token]), class: "button" %>
+  <%= button_to "Confirmar inscrição", newsletter_confirmation_path(params[:token]), class: "button" %>
 </section>

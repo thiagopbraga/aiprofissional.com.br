@@ -17,7 +17,7 @@ class Search::IndexingTest < ActiveJob::TestCase
   test "a scheduled post enters the search when its date arrives" do
     post = content_posts(:scheduled)
 
-    perform_enqueued_jobs(at: Time.current) { post.update!(title: "Agendado sobre avaliação de LLMs") }
+    perform_enqueued_jobs(at: Time.current) { post.update!(title: "Agendado sobre avaliação de LLMs", published_at: 1.day.from_now) }
     assert_empty Search::Entry.search("avaliação")
 
     travel 2.days do

@@ -18,7 +18,7 @@ module Content
     before_save :set_published_at, if: -> { published? && published_at.blank? }
     before_save :save_tag_list, if: -> { @tag_names }
     after_commit :publish_events
-    after_commit :schedule_go_live, on: %i[create update], if: :scheduled?
+    after_commit :go_live_later, on: %i[create update], if: -> { scheduled? && (saved_change_to_published_at? || saved_change_to_status?) }
 
     scope :live, -> { published.where(published_at: ..Time.current) }
     scope :recent, -> { order(published_at: :desc, id: :desc) }
@@ -94,7 +94,7 @@ module Content
         status_before_last_save == "published" && published_before.present? && published_before <= Time.current
       end
 
-      def schedule_go_live
+      def go_live_later
         GoLiveJob.set(wait_until: published_at).perform_later(id, published_at)
       end
   end
