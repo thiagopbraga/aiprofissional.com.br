@@ -2,8 +2,12 @@
 
 <div class="admin-header">
   <p>
-    <span class="badge badge-<%= @post.status %>"><%= @post.published? ? "Publicado" : "Rascunho" %></span>
-    <%= link_to "Ver no blog", post_path(@post) if @post.published? %>
+    <%= post_status_badge(@post) %>
+    <% if @post.scheduled? %>
+      Vai ao ar em <%= l(@post.published_at, format: :long) %>.
+    <% elsif @post.published? %>
+      <%= link_to "Ver no blog", post_path(@post) %>
+    <% end %>
   </p>
   <div class="actions">
     <%= link_to "Editar", edit_admin_post_path(@post), class: "button" %>

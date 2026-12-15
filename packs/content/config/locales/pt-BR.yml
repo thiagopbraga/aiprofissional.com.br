@@ -1,5 +1,10 @@
 pt-BR:
   content:
+    post:
+      states:
+        draft: Rascunho
+        published: Publicado
+        scheduled: Agendado
     import:
       actions:
         created: Criado

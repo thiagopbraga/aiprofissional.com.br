@@ -46,7 +46,15 @@ resend:
 posthog:
   project_key: phc_...   # PostHog → Project settings → Project API key
 ```
-Isso cria `config/master.key`, que **nunca** vai para o git, e `config/credentials.yml.enc`, que pode ser commitado. Guarde a master key no seu gerenciador de senhas: sem ela, as credentials não abrem.
+Isso cria `config/master.key`, que **nunca** vai para o git, e `config/credentials.yml.enc`, que é criptografado e **precisa** ser commitado:
+```sh
+git add config/credentials.yml.enc
+git commit -m "Credentials de produção"
+git push
+```
+O Kamal monta a imagem a partir de um clone do commit atual, e arquivos sem commit ficam de fora. O hook `.kamal/hooks/pre-build` interrompe o `kamal setup` e o `kamal deploy` se o arquivo não estiver commitado ou tiver mudanças pendentes. Faça o mesmo commit sempre que editar as credentials.
+
+Guarde a master key no seu gerenciador de senhas: sem ela, as credentials não abrem.
 
 ### 6. Domínio no Resend
 No Resend (Domains → Add domain), adicione `aiprofissional.com.br` e crie no DNS os registros que ele mostrar (SPF, DKIM e, de preferência, DMARC). Os e-mails saem de `newsletter@aiprofissional.com.br`. Para trocar o remetente, defina `MAIL_FROM` em `config/deploy.yml`.

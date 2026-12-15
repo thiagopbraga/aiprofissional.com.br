@@ -17,6 +17,8 @@ class Content::PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", "Prompt engineering para devs"
     assert_select "meta[name=description][content=?]", "Um resumo prático."
     assert_select "meta[property='og:type'][content=article]"
+    assert_select "meta[property='og:image'][content=?]", "http://www.example.com/og-image.png"
+    assert_select "meta[name='twitter:card'][content=summary_large_image]"
     assert_select "script[type='application/ld+json']"
   end
 

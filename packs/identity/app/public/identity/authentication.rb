@@ -40,8 +40,10 @@ module Identity
         redirect_to new_session_path
       end
 
+      # A plain path: the admin routes belong to the content pack, and a
+      # route helper here would be a dependency Packwerk can't see.
       def after_authentication_url
-        session.delete(:return_to_after_authenticating) || root_url
+        session.delete(:return_to_after_authenticating) || "/admin"
       end
 
       def start_new_session_for(user)

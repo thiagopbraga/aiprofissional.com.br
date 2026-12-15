@@ -1,0 +1,24 @@
+#!/bin/sh
+
+# Kamal builds the image from a fresh clone of the current commit, so
+# uncommitted files never reach the server. Without config/credentials.yml.enc
+# in that commit, the app boots without the Resend and PostHog keys.
+
+credentials=config/credentials.yml.enc
+
+if [ ! -f config/master.key ]; then
+  echo "config/master.key não existe. Rode bin/rails credentials:edit (docs/deploy.md, passo 5)." >&2
+  exit 1
+fi
+
+if ! git ls-files --error-unmatch "$credentials" >/dev/null 2>&1; then
+  echo "$credentials não está no git. O Kamal monta a imagem a partir de um clone do commit atual." >&2
+  echo "Rode: git add $credentials && git commit -m 'Credentials de produção'" >&2
+  exit 1
+fi
+
+if ! git diff --quiet HEAD -- "$credentials"; then
+  echo "$credentials tem mudanças sem commit, e elas não iriam para o deploy." >&2
+  echo "Rode: git commit $credentials -m 'Atualiza credentials'" >&2
+  exit 1
+fi
