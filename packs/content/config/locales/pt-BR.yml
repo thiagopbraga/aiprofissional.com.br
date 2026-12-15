@@ -1,4 +1,11 @@
 pt-BR:
+  content:
+    import:
+      actions:
+        created: Criado
+        updated: Atualizado
+        skipped: Pulado
+        invalid: Erro
   activerecord:
     models:
       content/post: Post

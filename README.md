@@ -32,6 +32,10 @@ bin/rails identity:admin EMAIL=voce@exemplo.com PASSWORD=...
 
 Para reconstruir o índice de busca: `bin/rails search:reindex`.
 
+## Importar conteúdo
+
+Veja [docs/import.md](docs/import.md). Use `/admin/imports/new` em produção ou `bin/rails content:import DIR=...` localmente.
+
 ## Deploy
 
 Veja [docs/deploy.md](docs/deploy.md). Resumo: `bin/kamal setup` na primeira vez e `bin/kamal deploy` nas seguintes.
