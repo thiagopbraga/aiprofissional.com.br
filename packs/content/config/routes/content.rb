@@ -12,5 +12,6 @@ scope module: :content do
     root "posts#index"
     resources :posts
     resources :categories, except: :show
+    resources :imports, only: %i[new create]
   end
 end

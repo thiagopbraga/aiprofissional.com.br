@@ -1,0 +1,61 @@
+<% content_for :title, "Admin · Importar" %>
+
+<h1>Importar Markdown</h1>
+<p>
+  Envie arquivos <code>.md</code> exportados do Notion, do Google Docs ou do seu site antigo.
+  O título vem do front matter, do primeiro <code># Título</code> ou do nome do arquivo.
+  Slugs que já existem são pulados, a menos que você marque "Atualizar".
+</p>
+
+<%= form_with model: @import, url: admin_imports_path, multipart: true, class: "form" do |form| %>
+  <%= render "content/admin/shared/errors", record: @import %>
+
+  <div class="field">
+    <%= form.label :files, "Arquivos (.md)" %>
+    <%= form.file_field :files, multiple: true, accept: ".md,.markdown,text/markdown", required: true %>
+    <small>Até <%= Content::Import::MAX_FILES %> arquivos de até 1 MB.</small>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <%= form.label :category, "Categoria padrão" %>
+      <%= form.select :category, Content::Category.ordered.map { |category| [ category.name, category.slug ] } %>
+      <small>Usada quando o arquivo não informa a categoria.</small>
+    </div>
+    <div class="field">
+      <%= form.label :status, "Importar como" %>
+      <%= form.select :status, [ [ "Rascunho (recomendado)", "draft" ], [ "Publicado", "published" ] ] %>
+      <small>Rascunho vale para todos. Publicado respeita arquivos marcados como rascunho.</small>
+    </div>
+  </div>
+
+  <div class="field-row">
+    <label><%= form.check_box :update %> Atualizar posts que já existem</label>
+    <label><%= form.check_box :dry_run, checked: @import.results.nil? || @import.dry_run %> Só simular</label>
+  </div>
+
+  <%= form.submit "Importar", class: "button" %>
+<% end %>
+
+<% if @import.results %>
+  <h2><%= @import.dry_run ? "Simulação" : "Resultado" %></h2>
+  <table class="admin-table">
+    <thead><tr><th>Arquivo</th><th>Resultado</th><th>Post</th><th>Observações</th></tr></thead>
+    <tbody>
+      <% @import.results.each do |result| %>
+        <tr>
+          <td><%= result.file %></td>
+          <td><span class="badge badge-<%= result.action %>"><%= t(result.action, scope: "content.import.actions") %></span></td>
+          <td>
+            <% if result.slug && !@import.dry_run && %i[created updated skipped].include?(result.action) %>
+              <%= link_to result.title, admin_post_path(result.slug) %>
+            <% else %>
+              <%= result.title %>
+            <% end %>
+          </td>
+          <td><%= [ result.message, *result.warnings ].compact.join(" · ") %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
