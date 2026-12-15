@@ -67,18 +67,14 @@ module Content
 
         action = post.persisted? ? :updated : :created
         post.assign_attributes(attributes.except(:slug))
+        post.tag_list = tag_names if tag_names
 
-        # Tags are only touched after the decision to write: assigning them
-        # creates tags and, on an existing post, saves the taggings right away.
         if dry_run
           return Result.new(file: name, action: post.valid? ? action : :invalid, slug: post.slug, title: post.title,
             message: post.errors.full_messages.to_sentence.presence, warnings: warnings)
         end
 
-        Post.transaction do
-          post.save!
-          post.update!(tag_list: tag_names) if tag_names
-        end
+        post.save!
         Result.new(file: name, action: action, slug: post.slug, title: post.title, message: nil, warnings: warnings)
       rescue ActiveRecord::RecordInvalid => error
         Result.new(file: name, action: :invalid, slug: post&.slug, title: post&.title, message: error.record.errors.full_messages.to_sentence, warnings: warnings || [])

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_213100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_214000) do
   create_table "content_categories", force: :cascade do |t|
     t.string "name", null: false
     t.string "slug", null: false
@@ -82,6 +82,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_213100) do
     t.datetime "unsubscribed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "confirmation_sent_at"
     t.index ["email_address"], name: "index_newsletter_subscribers_on_email_address", unique: true
     t.index ["status"], name: "index_newsletter_subscribers_on_status"
   end

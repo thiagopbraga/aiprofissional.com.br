@@ -13,4 +13,17 @@ class Search::IndexingTest < ActiveJob::TestCase
     perform_enqueued_jobs { post.update!(status: "draft") }
     assert_empty Search::Entry.search("embeddings")
   end
+
+  test "a scheduled post enters the search when its date arrives" do
+    post = content_posts(:scheduled)
+
+    perform_enqueued_jobs(at: Time.current) { post.update!(title: "Agendado sobre avaliação de LLMs") }
+    assert_empty Search::Entry.search("avaliação")
+
+    travel 2.days do
+      perform_enqueued_jobs(except: Search::IndexPostJob) # content announces the post
+      perform_enqueued_jobs(only: Search::IndexPostJob)
+      assert_equal [ post.id ], Search::Entry.search("avaliação").map(&:post_id)
+    end
+  end
 end

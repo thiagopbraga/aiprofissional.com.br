@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Content::PostTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
+
   def build_post(**attributes)
     Content::Post.new({ title: "Resumo de Clean Code", body: "Texto", category: content_categories(:livros) }.merge(attributes))
   end
@@ -65,5 +67,66 @@ class Content::PostTest < ActiveSupport::TestCase
       events
     ensure
       names.each { |name| Shared::Events.unsubscribe(name, subscriber: :test) }
+    end
+
+  test "a failed update does not touch the tags" do
+    post = content_posts(:published)
+    post.update!(tag_list: "original")
+
+    assert_no_difference -> { Content::Tag.count } do
+      assert_not post.update(title: "", tag_list: "nova, outra")
+    end
+
+    assert_equal "nova, outra", post.tag_list
+    assert_equal "original", post.reload.tag_list
+  end
+
+  test "a scheduled post is announced when its date arrives" do
+    post = build_post(status: "published", published_at: 2.hours.from_now)
+
+    assert_empty capture_post_events { post.save! }
+    assert_enqueued_with(job: Content::GoLiveJob, args: [ post.id, post.published_at ], at: post.published_at)
+
+    events = capture_post_events do
+      travel 3.hours do
+        perform_enqueued_jobs
+      end
+    end
+
+    assert_equal %w[content.post_published], events
+  end
+
+  test "a job left by a rescheduled post does nothing" do
+    post = build_post(status: "published", published_at: 2.hours.from_now)
+    post.save!
+    first_date = post.published_at
+    post.update!(published_at: 5.hours.from_now)
+
+    events = capture_post_events do
+      travel 3.hours do
+        Content::GoLiveJob.perform_now(post.id, first_date)
+      end
+    end
+
+    assert_empty events
+  end
+
+  test "moving a live post to the future removes it until the new date" do
+    post = content_posts(:published)
+
+    events = capture_post_events { post.update!(published_at: 1.day.from_now) }
+
+    assert_equal %w[content.post_removed], events
+  end
+
+  private
+    def capture_post_events(&block)
+      names = %w[content.post_published content.post_updated content.post_removed]
+      events = []
+      names.each { |name| Shared::Events.subscribe(name, subscriber: :post_test) { events << name } }
+      block.call
+      events
+    ensure
+      names.each { |name| Shared::Events.unsubscribe(name, subscriber: :post_test) }
     end
 end

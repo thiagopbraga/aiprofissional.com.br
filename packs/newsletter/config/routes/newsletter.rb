@@ -1,6 +1,8 @@
 scope module: :newsletter, path: "newsletter" do
   post "/", to: "subscriptions#create", as: :newsletter_subscriptions
-  get "confirmar/:token", to: "subscriptions#confirm", as: :confirm_newsletter_subscription
+  # GET only shows a button: e-mail scanners follow links, but don't submit forms.
+  get "confirmar/:token", to: "confirmations#show", as: :confirm_newsletter_subscription
+  post "confirmar/:token", to: "confirmations#create"
   get "sair/:token", to: "unsubscribes#show", as: :newsletter_unsubscribe
   post "sair/:token", to: "unsubscribes#create"
 end
