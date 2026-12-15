@@ -93,6 +93,7 @@ a:hover { color: var(--accent-hover); }
 .admin-table th, .admin-table td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
 .badge { font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
 .badge-published { color: #1a7f37; border-color: #1a7f37; }
+.badge-scheduled { color: #9a6700; border-color: #9a6700; }
 
 /* Search */
 .search-form { display: flex; gap: 8px; margin-top: 16px; }

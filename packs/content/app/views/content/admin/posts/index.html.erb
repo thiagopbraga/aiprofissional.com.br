@@ -14,7 +14,7 @@
       <tr>
         <td><%= link_to post.title, admin_post_path(post) %></td>
         <td><%= post.category.name %></td>
-        <td><span class="badge badge-<%= post.status %>"><%= post.published? ? "Publicado" : "Rascunho" %></span></td>
+        <td><%= post_status_badge(post) %></td>
         <td><%= l(post.published_at, format: :short) if post.published_at %></td>
         <td><%= link_to "Editar", edit_admin_post_path(post) %></td>
       </tr>

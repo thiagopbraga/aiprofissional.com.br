@@ -18,7 +18,7 @@
     <div class="field">
       <%= form.label :published_at, "Data de publicação" %>
       <%= form.datetime_field :published_at %>
-      <small>Vazio = agora, ao publicar.</small>
+      <small>Vazio = agora, ao publicar. Com data futura e status "Publicado", o post fica agendado e entra no blog sozinho nessa data.</small>
     </div>
   </div>
 

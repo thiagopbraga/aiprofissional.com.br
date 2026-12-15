@@ -16,6 +16,19 @@ class Content::Admin::PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select "meta[name=robots][content=?]", "noindex,nofollow"
   end
 
+  test "marks scheduled posts as scheduled" do
+    sign_in_as identity_users(:admin)
+
+    get admin_posts_path
+    assert_select "tr", text: /Post agendado/ do
+      assert_select ".badge-scheduled", text: "Agendado"
+    end
+
+    get admin_post_path(content_posts(:scheduled))
+    assert_select ".badge-scheduled", text: "Agendado"
+    assert_select "a", text: "Ver no blog", count: 0
+  end
+
   test "creates a post" do
     sign_in_as identity_users(:admin)
 

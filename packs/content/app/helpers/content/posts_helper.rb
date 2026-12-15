@@ -5,10 +5,29 @@ module Content
     ALLOWED_ATTRIBUTES = (Rails::HTML5::SafeListSanitizer.allowed_attributes.to_a +
       %w[id class data-language src alt title href rel]).freeze
 
+    # Removed together with what is inside them. The sanitizer alone drops
+    # the tags but keeps their content, so CSS or JavaScript would show up
+    # as text in the post.
+    REMOVED_WITH_CONTENT = %w[script style iframe noscript template].freeze
+
     # Markdown -> HTML, keeping headings with ids, tables, footnotes and
     # highlighted code while stripping scripts and event handlers.
     def render_markdown(markdown)
-      sanitize Content::MarkdownRenderer.render(markdown), tags: ALLOWED_TAGS, attributes: ALLOWED_ATTRIBUTES
+      fragment = Nokogiri::HTML5.fragment(Content::MarkdownRenderer.render(markdown))
+      fragment.css(*REMOVED_WITH_CONTENT).each(&:remove)
+
+      sanitize fragment.to_html, tags: ALLOWED_TAGS, attributes: ALLOWED_ATTRIBUTES
+    end
+
+    # "Agendado" while a published post waits for its date, so the admin
+    # can tell it apart from a post that is already on the blog.
+    def post_status_badge(post)
+      state, label = if post.scheduled? then [ "scheduled", "Agendado" ]
+      elsif post.published? then [ "published", "Publicado" ]
+      else [ "draft", "Rascunho" ]
+      end
+
+      tag.span label, class: "badge badge-#{state}"
     end
 
     def published_date(post)
