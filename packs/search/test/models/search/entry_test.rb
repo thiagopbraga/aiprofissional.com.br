@@ -5,7 +5,7 @@ class Search::EntryTest < ActiveSupport::TestCase
 
   def summary(id:, title:, body: "texto", tags: [])
     Post.new(id: id, title: title, slug: "post-#{id}", excerpt: "", body: body, body_text: body, published_at: Time.current,
-      category_name: "Artigos", tag_names: tags, path: "/posts/post-#{id}")
+      category_name: "Artigos", tag_names: tags, path: "/artigos/post-#{id}")
   end
 
   setup do

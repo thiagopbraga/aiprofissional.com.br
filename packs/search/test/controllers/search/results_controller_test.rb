@@ -9,7 +9,7 @@ class Search::ResultsControllerTest < ActionDispatch::IntegrationTest
     get search_path(q: "prompt")
 
     assert_response :success
-    assert_select "h2 a[href=?]", "/posts/prompt-engineering-para-devs"
+    assert_select "h2 a[href=?]", "/artigos/prompt-engineering-para-devs"
   end
 
   test "empty state" do

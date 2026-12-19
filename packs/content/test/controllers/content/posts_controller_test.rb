@@ -55,7 +55,7 @@ class Content::PostsControllerTest < ActionDispatch::IntegrationTest
     get sitemap_path
 
     assert_response :success
-    assert_includes response.body, "/posts/prompt-engineering-para-devs"
+    assert_includes response.body, "/artigos/prompt-engineering-para-devs"
     assert_includes response.body, "/categorias/artigos"
     assert_not_includes response.body, "rascunho-sobre-agentes"
   end

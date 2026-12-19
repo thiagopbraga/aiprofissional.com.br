@@ -1,7 +1,7 @@
 scope module: :content do
   root "posts#index"
 
-  resources :posts, only: %i[index show]
+  resources :posts, only: %i[index show], path: "artigos"
   resources :categories, only: :show, path: "categorias"
   resources :tags, only: :show
   get "sobre", to: "pages#about", as: :about

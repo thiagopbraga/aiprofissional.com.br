@@ -7,7 +7,7 @@ class Content::ApiTest < ActiveSupport::TestCase
     assert_equal [ "prompt-engineering-para-devs" ], posts.map(&:slug)
     assert_kind_of Content::Api::PostSummary, posts.first
     assert_equal "Artigos", posts.first.category_name
-    assert_equal "/posts/prompt-engineering-para-devs", posts.first.path
+    assert_equal "/artigos/prompt-engineering-para-devs", posts.first.path
   end
 
   test "find_published_post hides drafts" do
