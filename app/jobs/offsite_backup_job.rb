@@ -3,7 +3,7 @@
 class OffsiteBackupJob < ApplicationJob
   queue_as :default
 
-  retry_on OffsiteBackup::UploadError, wait: :polynomially_longer, attempts: 5
+  retry_on OffsiteBackup::UploadError, wait: 5.minutes, attempts: 6
 
   def perform(path)
     key = OffsiteBackup.new.upload(path)

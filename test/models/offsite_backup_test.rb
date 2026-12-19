@@ -1,4 +1,5 @@
 require "test_helper"
+require "aws-sdk-s3"
 
 class OffsiteBackupTest < ActiveSupport::TestCase
   CONFIG = { account_id: "acc", access_key_id: "key", secret_access_key: "secret", bucket: "backups" }.freeze

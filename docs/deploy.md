@@ -90,7 +90,7 @@ bin/kamal app exec "bin/rails search:reindex"
 ## Backups
 - **Diário, no servidor:** o `DatabaseBackupJob` roda todo dia às 4h (horário de Brasília) e grava uma cópia consistente do banco principal em `storage/backups/`, dentro do volume. Ficam as 14 cópias mais recentes.
 - **Semanal, da VPS inteira:** é o backup que a Hostinger já faz.
-- **Fora do servidor, no Cloudflare R2:** quando a seção `r2` das credentials está preenchida, cada backup diário também é enviado para o bucket, em `database/<arquivo>`, pelo `OffsiteBackupJob`. Se a rede falhar, o envio tenta de novo até 5 vezes, sem refazer a cópia local. Sem a seção `r2`, nada é enviado.
+- **Fora do servidor, no Cloudflare R2:** quando a seção `r2` das credentials está preenchida, cada backup diário também é enviado para o bucket, em `database/<arquivo>`, pelo `OffsiteBackupJob`. Se a rede falhar, o envio tenta de novo a cada 5 minutos, até 6 tentativas, sem refazer a cópia local. Sem a seção `r2`, nada é enviado.
   1. No painel da Cloudflare, abra **R2** e crie o bucket `aiprofissional-backups` (privado, sem domínio público).
   2. Em **Manage API tokens**, crie um token com permissão **Object Read & Write** só nesse bucket e copie o Access Key ID e o Secret Access Key.
   3. Nas configurações do bucket, crie uma regra de ciclo de vida (**Object lifecycle rules**) que apaga objetos com prefixo `database/` depois de 30 dias. Assim o bucket não cresce para sempre.
