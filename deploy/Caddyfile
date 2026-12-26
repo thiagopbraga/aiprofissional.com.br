@@ -1,0 +1,11 @@
+# Bloco do AI Profissional para o Caddy compartilhado da VPS (/opt/proxy/Caddyfile).
+# Não é usado pelo Kamal: copie para o fim do Caddyfile da VPS, valide e recarregue
+# (passo a passo em docs/deploy.md, "Caddy compartilhado").
+#
+# O Caddy emite os certificados HTTPS dos dois nomes e entrega tudo ao kamal-proxy,
+# que fica na rede Docker "web". O Rails redireciona o www para o domínio sem www.
+
+aiprofissional.com.br, www.aiprofissional.com.br {
+	encode zstd gzip
+	reverse_proxy kamal-proxy:80
+}

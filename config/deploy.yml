@@ -4,15 +4,33 @@ image: aiprofissional
 
 servers:
   web:
-    - 189.24.32.66 # Hostinger KVM 1, Debian 13 (srv2219662.hstgr.cloud)
+    hosts:
+      - 189.24.32.66 # Hostinger KVM 1, Debian 13 (srv2219662.hstgr.cloud)
+    # The VPS has no swap and runs other sites, so the blog gets a memory cap.
+    options:
+      memory: 768m
 
-# kamal-proxy issues and renews Let's Encrypt certificates for both hosts.
+# The VPS already has a "deploy" user in the docker group; root is not needed.
+ssh:
+  user: deploy
+
+# Ports 80/443 on the VPS belong to a shared Caddy (/opt/proxy, Docker network
+# "web") that serves other sites and issues the HTTPS certificates. kamal-proxy
+# keeps the zero-downtime deploys but publishes no ports and joins "web", so
+# Caddy reaches it at kamal-proxy:80. See docs/deploy.md and deploy/Caddyfile.
 # www is redirected to the apex domain by config/routes.rb.
 proxy:
-  ssl: true
+  ssl: false
+  # Caddy terminates TLS; pass its X-Forwarded-* headers on to Rails.
+  forward_headers: true
   hosts:
     - aiprofissional.com.br
     - www.aiprofissional.com.br
+  run:
+    publish: false
+    options:
+      network: web
+      memory: 128m
 
 # Local registry: the image is built on your machine and pushed to the server
 # through an SSH tunnel, so no Docker Hub / GHCR account is needed.
