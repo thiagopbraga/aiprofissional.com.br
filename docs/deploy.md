@@ -32,9 +32,11 @@ O `ufw` da VPS já libera só as portas **22, 80 e 443**, que é o que o blog pr
 O Kamal entra como o usuário `deploy`, que já existe na VPS e está no grupo `docker`. Root não é usado. Da sua máquina, sem pedir senha:
 
 ```sh
-ssh-copy-id deploy@189.24.32.66      # só se a sua chave ainda não estiver nele
+ssh-copy-id deploy@189.24.32.66      # só se a sua chave ainda não estiver nele (exige senha no deploy)
 ssh deploy@189.24.32.66 'docker ps --format "{{.Names}}"'
 ```
+Se o `deploy` não tiver senha, entre como root e acrescente sua chave pública a `/home/deploy/.ssh/authorized_keys`.
+
 O segundo comando precisa listar os contêineres que já rodam (por exemplo `proxy-caddy-1` e `portfolio-app-1`) sem pedir senha nem `sudo`. Confira também que a rede do Caddy existe: `ssh deploy@189.24.32.66 'docker network inspect web --format "{{.Name}}"'` deve mostrar `web`.
 
 ### 4. Docker local
@@ -70,6 +72,8 @@ Guarde a master key no seu gerenciador de senhas: sem ela, as credentials não a
 No Resend (Domains → Add domain), adicione `aiprofissional.com.br` e crie no DNS os registros que ele mostrar (SPF, DKIM e, de preferência, DMARC). Os e-mails saem de `newsletter@aiprofissional.com.br`. Para trocar o remetente, defina `MAIL_FROM` em `config/deploy.yml`.
 
 ### 7. Subir
+Antes, confira que não sobrou um kamal-proxy de uma tentativa anterior: `ssh deploy@189.24.32.66 'docker ps -a --filter name=^kamal-proxy$'` deve vir sem linhas abaixo do cabeçalho. Se vier, rode `bin/kamal proxy reboot` logo depois do `setup`, porque o Kamal reaproveitaria o contêiner antigo com a configuração velha.
+
 ```sh
 bin/kamal setup          # sobe o kamal-proxy (sem portas, nas redes kamal e web) e faz o primeiro deploy
 ```
@@ -77,7 +81,7 @@ O `kamal setup` não toca nas portas 80 e 443 nem nos outros contêineres. Confi
 ```sh
 ssh deploy@189.24.32.66 'docker inspect kamal-proxy --format "{{range \$k, \$v := .NetworkSettings.Networks}}{{\$k}} {{end}}"'
 ```
-Deve mostrar `kamal web`. Se faltar `web`, ligue à mão (vale até o próximo `kamal proxy reboot`): `ssh deploy@189.24.32.66 'docker network connect web kamal-proxy'`.
+Deve mostrar `kamal web`. Se faltar `web`, rode `bin/kamal proxy reboot`, que recria o kamal-proxy com a configuração do `config/deploy.yml`.
 
 ### 8. Caddy compartilhado
 Este é o único passo que mexe no que já está no ar, por isso o Caddy valida antes de recarregar. Se o `reload` falhar, ele continua com a configuração antiga e os outros sites não caem.
@@ -87,15 +91,16 @@ Este é o único passo que mexe no que já está no ar, por isso o Caddy valida 
    scp deploy/Caddyfile deploy@189.24.32.66:/tmp/aiprofissional.caddy
    ssh deploy@189.24.32.66
    sudo cp /opt/proxy/Caddyfile /opt/proxy/Caddyfile.antes-aiprofissional
-   sudo sh -c 'cat /tmp/aiprofissional.caddy >> /opt/proxy/Caddyfile'
+   sudo sh -c 'printf "\n" >> /opt/proxy/Caddyfile; cat /tmp/aiprofissional.caddy >> /opt/proxy/Caddyfile'
    ```
+   O Caddy lê esse arquivo em `/etc/caddy/Caddyfile`. Confira com `docker inspect proxy-caddy-1 --format '{{json .Mounts}}'`. Edite só com `cp` e `>>`, como acima: um editor que troca o arquivo inteiro quebra a montagem.
 2. Valide e recarregue, ainda na VPS:
    ```sh
    docker exec proxy-caddy-1 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
    docker exec proxy-caddy-1 caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
    ```
    Se o `validate` acusar erro, volte com `sudo cp /opt/proxy/Caddyfile.antes-aiprofissional /opt/proxy/Caddyfile` e não rode o `reload`.
-3. Com o DNS já apontado, o Caddy emite o certificado em poucos segundos. Acompanhe com `docker logs --since 5m proxy-caddy-1 | grep aiprofissional`.
+3. Com o DNS já apontado, o Caddy emite o certificado em poucos segundos. Acompanhe com `docker logs --since 5m proxy-caddy-1 2>&1 | grep aiprofissional`.
 
 ### 9. Admin
 ```sh
@@ -142,6 +147,7 @@ bin/kamal app exec "bin/rails search:reindex"
   cd /var/lib/docker/volumes/aiprofissional_storage/_data
   mkdir -p restore-old && mv production.sqlite3 production.sqlite3-wal production.sqlite3-shm restore-old/ 2>/dev/null
   cp backups/<arquivo> production.sqlite3
+  chown 1000:1000 production.sqlite3    # o contêiner roda como uid 1000
   exit    # sai do sudo
   exit    # sai da VPS
   bin/kamal app boot
