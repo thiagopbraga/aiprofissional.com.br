@@ -31,6 +31,9 @@ proxy:
     options:
       network: web
       memory: 128m
+      # Caddy keeps idle upstream connections for 2 minutes; the proxy must keep
+      # them longer, or Caddy may reuse a connection the proxy already closed.
+      env: KAMAL_PROXY_IDLE_TIMEOUT=150s
 
 # Local registry: the image is built on your machine and pushed to the server
 # through an SSH tunnel, so no Docker Hub / GHCR account is needed.
