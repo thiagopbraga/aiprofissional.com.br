@@ -29,6 +29,15 @@ class Content::Admin::PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select "a", text: "Ver no blog", count: 0
   end
 
+  test "the admin preview has no AI summary links" do
+    sign_in_as identity_users(:admin)
+
+    get admin_post_path(content_posts(:draft))
+
+    assert_response :success
+    assert_select ".ai-summary", count: 0
+  end
+
   test "creates a post" do
     sign_in_as identity_users(:admin)
 

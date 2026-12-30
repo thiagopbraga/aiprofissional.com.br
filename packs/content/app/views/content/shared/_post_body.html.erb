@@ -20,6 +20,9 @@
         <% if post.source_author.present? %>, de <%= post.source_author %><% end %>
       </p>
     <% end %>
+    <% if local_assigns[:ai_summary] %>
+      <%= ai_summary_links(post) %>
+    <% end %>
   </header>
 
   <div class="prose">
