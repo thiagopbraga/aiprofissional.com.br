@@ -74,4 +74,4 @@ gem "rails-i18n", "~> 8.1"
 gem "csv", "~> 3.3"
 
 # Off-site copy of the daily database backup to Cloudflare R2 (S3 API). See docs/deploy.md.
-gem "aws-sdk-s3", "~> 1.0", require: false
+gem "aws-sdk-s3", "~> 1.250", require: false
