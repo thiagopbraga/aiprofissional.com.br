@@ -22,6 +22,17 @@ class Content::PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select "script[type='application/ld+json']"
   end
 
+  test "a published post shows reading time and AI summary links" do
+    post = content_posts(:published)
+    get post_path(post)
+
+    assert_select ".post header .post-meta", text: /\d+ min de leitura/
+    assert_select ".ai-summary a[target=_blank][rel=noopener]", 2
+    assert_select ".ai-summary a[href^='https://claude.ai/new?q=']", text: "Resumir com Claude"
+    assert_select ".ai-summary a[href^='https://chatgpt.com/?q=']", text: "Resumir com ChatGPT"
+    assert_select ".ai-summary a[href*=?]", ERB::Util.url_encode(post_url(post)), 2
+  end
+
   test "drafts are not found" do
     get post_path(content_posts(:draft))
     assert_response :not_found

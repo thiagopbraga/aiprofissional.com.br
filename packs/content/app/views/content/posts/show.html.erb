@@ -5,4 +5,4 @@
   <%= tag.script post_json_ld(@post).to_json.html_safe, type: "application/ld+json" %>
 <% end %>
 
-<%= render "content/shared/post_body", post: @post %>
+<%= render "content/shared/post_body", post: @post, ai_summary: true %>
