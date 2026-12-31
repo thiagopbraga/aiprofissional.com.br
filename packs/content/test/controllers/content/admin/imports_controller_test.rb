@@ -1,6 +1,8 @@
 require "test_helper"
 
 class Content::Admin::ImportsControllerTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
+
   def upload(name)
     Rack::Test::UploadedFile.new(Rails.root.join("packs/content/test/fixtures/files/import", name), "text/markdown")
   end
@@ -30,6 +32,27 @@ class Content::Admin::ImportsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_select "td", text: /img\/diag.png/
     assert_select "a[href=?]", admin_post_path("agentes-com-llm")
+  end
+
+  test "a post imported as a draft stays out of every public page" do
+    sign_in_as identity_users(:admin)
+    perform_enqueued_jobs do
+      post admin_imports_path, params: { import: { files: [ upload("site.md") ], status: "draft", dry_run: "0" } }
+    end
+    draft = Content::Post.find_by!(slug: "resumo-designing-ml-systems")
+    assert draft.draft?
+
+    # Even the logged-in admin doesn't see it on the blog.
+    get post_path(draft)
+    assert_response :not_found
+
+    pages = [ root_path, category_path(draft.category), feed_path, sitemap_path, search_path(q: draft.title) ]
+    pages += draft.tags.map { |tag| tag_path(tag) }
+    pages.each do |page|
+      get page
+      assert_response :success, page
+      assert_not_includes response.body, post_path(draft), page
+    end
   end
 
   test "asks for files" do

@@ -38,6 +38,23 @@ class Content::Admin::PostsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".ai-summary", count: 0
   end
 
+  test "the preview says when readers can't see the post" do
+    sign_in_as identity_users(:admin)
+
+    %i[draft scheduled].each do |name|
+      get admin_post_path(content_posts(name))
+      assert_select "p[role=note]", text: /só quem está logado vê/
+    end
+
+    get admin_post_path(content_posts(:published))
+    assert_select "p[role=note]", count: 0
+  end
+
+  test "the preview of a draft requires login" do
+    get admin_post_path(content_posts(:draft))
+    assert_redirected_to new_session_path
+  end
+
   test "creates a post" do
     sign_in_as identity_users(:admin)
 
