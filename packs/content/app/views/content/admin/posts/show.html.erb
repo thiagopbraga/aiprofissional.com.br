@@ -16,4 +16,9 @@
   </div>
 </div>
 
+<%# The preview looks just like the blog, so say when readers can't see the post. %>
+<% unless @post.live? %>
+  <p class="flash" role="note">Prévia do admin: só quem está logado vê este post. Ele não aparece no blog, na busca nem no RSS.</p>
+<% end %>
+
 <%= render "content/shared/post_body", post: @post %>
